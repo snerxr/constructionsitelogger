@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Construction Site Logger - Upload Photo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 22px;
+        }
+
+        .welcome {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .info-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .info-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .info-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .info-value {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: block;
+            width: 100%;
+        }
+
+        input[type="file"] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-input-display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            background: #fafafa;
+            transition: all 0.3s ease;
+            text-align: center;
+            min-height: 120px;
+        }
+
+        .file-input-display:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .file-input-display.has-file {
+            border-color: #28a745;
+            background: #f0fff4;
+        }
+
+        .camera-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .file-text {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .preview-container {
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            margin-top: 10px;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #5a6268;
+            box-shadow: 0 8px 25px rgba(108, 117, 125, 0.3);
+        }
+
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .location-status {
+            font-size: 12px;
+            color: #666;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 20px;
+            }
+            
+            .info-item {
+                flex-direction: column;
+                gap: 2px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">📸</div>
+            <h1>Daily Check-in</h1>
+            <div class="welcome">Welcome, <span id="employeeName"></span>!</div>
+        </div>
+
+        <div class="info-card">
+            <div class="info-item">
+                <span class="info-label">Date:</span>
+                <span class="info-value" id="currentDate"></span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Time:</span>
+                <span class="info-value" id="currentTime"></span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Day:</span>
+                <span class="info-value" id="currentDay"></span>
+            </div>
+        </div>
+
+        <form id="uploadForm" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="photo">📷 Take or Upload Site Photo</label>
+                <div class="file-input-wrapper">
+                    <input 
+                        type="file" 
+                        id="photo" 
+                        name="photo" 
+                        accept="image/*" 
+                        capture="environment"
+                        required
+                    >
+                    <div class="file-input-display" id="fileDisplay">
+                        <div>
+                            <span class="camera-icon">📷</span>
+                            <div class="file-text">
+                                Tap to take photo or select from gallery
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="preview-container" id="previewContainer"></div>
+                <div class="location-status" id="locationStatus">
+                    📍 Getting location...
+                </div>
+            </div>
+
+            <button type="submit" class="btn" id="submitBtn">
+                📤 Submit Check-in
+            </button>
+            
+            <button type="button" class="btn btn-secondary" onclick="goBack()">
+                ← Back to Login
+            </button>
+        </form>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <div>Uploading and processing...</div>
+        </div>
+
+        <div class="status" id="status"></div>
+    </div>
+
+    <script>
+        let currentLocation = null;
+
+        // Initialize page
+        window.addEventListener('DOMContentLoaded', function() {
+            // Check if employee is logged in
+            const employeeName = localStorage.getItem('employeeName');
+            if (!employeeName) {
+                window.location.href = '/';
+                return;
+            }
+
+            // Display employee name
+            document.getElementById('employeeName').textContent = employeeName;
+
+            // Update current date/time
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+
+            // Get user location
+            getCurrentLocation();
+
+            // Setup file input handler
+            setupFileInput();
+        });
+
+        function updateDateTime() {
+            const now = new Date();
+            document.getElementById('currentDate').textContent = now.toLocaleDateString();
+            document.getElementById('currentTime').textContent = now.toLocaleTimeString();
+            document.getElementById('currentDay').textContent = now.toLocaleDateString('en-US', { weekday: 'long' });
+        }
+
+        function getCurrentLocation() {
+            const locationStatus = document.getElementById('locationStatus');
+            
+            if (!navigator.geolocation) {
+                locationStatus.textContent = '📍 Location not supported by browser';
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    currentLocation = {
+                        latitude: position.coords.latitude,
+                        longitude: position.coords.longitude
+                    };
+                    locationStatus.textContent = `📍 Location acquired (±${Math.round(position.coords.accuracy)}m accuracy)`;
+                },
+                function(error) {
+                    console.error('Location error:', error);
+                    locationStatus.textContent = '📍 Location unavailable (will try EXIF data)';
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 300000 // 5 minutes
+                }
+            );
+        }
+
+        function setupFileInput() {
+            const fileInput = document.getElementById('photo');
+            const fileDisplay = document.getElementById('fileDisplay');
+            const previewContainer = document.getElementById('previewContainer');
+
+            fileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    // Update display
+                    fileDisplay.classList.add('has-file');
+                    fileDisplay.innerHTML = `
+                        <div>
+                            <span class="camera-icon">✅</span>
+                            <div class="file-text">
+                                Photo selected: ${file.name}
+                                <br><small>${(file.size / 1024 / 1024).toFixed(2)} MB</small>
+                            </div>
+                        </div>
+                    `;
+
+                    // Show preview
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        previewContainer.innerHTML = `
+                            <img src="${e.target.result}" alt="Preview" class="preview-image">
+                        `;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        // Handle form submission
+        document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const employeeName = localStorage.getItem('employeeName');
+            const photoFile = document.getElementById('photo').files[0];
+            const submitBtn = document.getElementById('submitBtn');
+            const loading = document.getElementById('loading');
+            const status = document.getElementById('status');
+
+            // Validate
+            if (!photoFile) {
+                showStatus('Please select a photo', 'error');
+                return;
+            }
+
+            // Show loading
+            submitBtn.disabled = true;
+            loading.style.display = 'block';
+            status.style.display = 'none';
+
+            try {
+                // Prepare form data
+                const formData = new FormData();
+                formData.append('photo', photoFile);
+                formData.append('employeeName', employeeName);
+                
+                // Add location data if available
+                if (currentLocation) {
+                    formData.append('latitude', currentLocation.latitude);
+                    formData.append('longitude', currentLocation.longitude);
+                }
+
+                // Submit to server
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    showStatus('✅ Check-in submitted successfully! Data has been logged to the system.', 'success');
+                    
+                    // Reset form after success
+                    setTimeout(() => {
+                        document.getElementById('uploadForm').reset();
+                        document.getElementById('fileDisplay').classList.remove('has-file');
+                        document.getElementById('fileDisplay').innerHTML = `
+                            <div>
+                                <span class="camera-icon">📷</span>
+                                <div class="file-text">
+                                    Tap to take photo or select from gallery
+                                </div>
+                            </div>
+                        `;
+                        document.getElementById('previewContainer').innerHTML = '';
+                        getCurrentLocation(); // Refresh location
+                    }, 3000);
+                } else {
+                    throw new Error(result.error || 'Upload failed');
+                }
+
+            } catch (error) {
+                console.error('Upload error:', error);
+                
+                // Try to get detailed error from server response
+                let errorMessage = error.message;
+                if (error.response) {
+                    try {
+                        const errorData = await error.response.json();
+                        errorMessage = errorData.details || errorData.error || error.message;
+                    } catch (e) {
+                        // Use original error message if parsing fails
+                    }
+                }
+                
+                showStatus(`❌ Error: ${errorMessage}`, 'error');
+            } finally {
+                submitBtn.disabled = false;
+                loading.style.display = 'none';
+            }
+        });
+
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+            status.style.display = 'block';
+        }
+
+        function goBack() {
+            window.location.href = '/';
+        }
+    </script>
+</body>
+</html>
